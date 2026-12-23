@@ -50,6 +50,9 @@ public class TicketType {
   @Column(name = "price", nullable = false)
   private BigDecimal price;
 
+  @Column(name = "description")
+  private String description;
+
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "event_id", nullable = false)
   private Event event;

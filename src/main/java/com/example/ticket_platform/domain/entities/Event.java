@@ -89,9 +89,11 @@ public class Event {
 
   @Override
   public boolean equals(Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
-     Event event = (Event) o;
+    if (this == o)
+      return true;
+    if (o == null || getClass() != o.getClass())
+      return false;
+    Event event = (Event) o;
     return Objects.equals(id, event.id)
         && Objects.equals(name, event.name)
         && Objects.equals(start, event.start)
