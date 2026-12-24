@@ -1,0 +1,25 @@
+package com.example.ticket_platform.mappers;
+
+import com.example.ticket_platform.domain.CreateEventRequest;
+import com.example.ticket_platform.domain.CreateTicketTypeRequest;
+
+import com.example.ticket_platform.domain.dtos.CreateEventRequestDto;
+import com.example.ticket_platform.domain.dtos.CreateEventResponseDto;
+import com.example.ticket_platform.domain.dtos.CreateTicketTypeRequestDto;
+import com.example.ticket_platform.domain.entities.Event;
+import com.example.ticket_platform.domain.entities.TicketType;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.NullValuePropertyMappingStrategy;
+import org.mapstruct.ReportingPolicy;
+
+@Mapper(
+    componentModel = "spring",
+    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
+    unmappedTargetPolicy = ReportingPolicy.IGNORE
+)
+public interface EventMapper {
+    CreateEventRequest fromDto(CreateEventRequestDto dto);
+    CreateTicketTypeRequest fromDto(CreateTicketTypeRequestDto dto);
+    CreateEventResponseDto toDto(Event event);
+}

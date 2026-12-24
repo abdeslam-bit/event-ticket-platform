@@ -1,4 +1,4 @@
-package com.example.ticket_platform.domain.dtos;
+package com.example.ticket_platform.domain;
 
 import java.math.BigDecimal;
 

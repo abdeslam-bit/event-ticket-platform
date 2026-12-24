@@ -1,6 +1,6 @@
 package com.example.ticket_platform.services.impl;
 
-import com.example.ticket_platform.domain.dtos.CreateEventRequest;
+import com.example.ticket_platform.domain.CreateEventRequest;
 import com.example.ticket_platform.domain.entities.Event;
 import com.example.ticket_platform.domain.entities.TicketType;
 import com.example.ticket_platform.domain.entities.User;
