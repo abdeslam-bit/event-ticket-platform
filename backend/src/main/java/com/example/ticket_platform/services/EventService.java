@@ -1,6 +1,7 @@
 package com.example.ticket_platform.services;
 
 import com.example.ticket_platform.domain.CreateEventRequest;
+import com.example.ticket_platform.domain.UpdateEventRequest;
 import com.example.ticket_platform.domain.entities.Event;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,4 +12,6 @@ public interface EventService {
     Event createEvent(UUID organizerId, CreateEventRequest request);
     Page<Event> listEventsForOrganizer(UUID organizerId, Pageable pageable);
     Optional<Event> getEventForOrganizer(UUID organizerId, UUID id);
+    Event updateEventForOrganizer(UUID organizerId, UUID id, UpdateEventRequest request);
+    void deleteEventForOrganizer(UUID organizerId, UUID id);
 }

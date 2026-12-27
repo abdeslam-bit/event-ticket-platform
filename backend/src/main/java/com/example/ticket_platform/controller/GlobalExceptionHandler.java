@@ -1,6 +1,9 @@
  package com.example.ticket_platform.controller;
 
 import com.example.ticket_platform.domain.dtos.ErrorDto;
+import com.example.ticket_platform.exceptions.EventNotFoundException;
+import com.example.ticket_platform.exceptions.EventUpdateException;
+import com.example.ticket_platform.exceptions.TicketTypeNotFoundException;
 import com.example.ticket_platform.exceptions.UserNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,27 @@ public class GlobalExceptionHandler {
     log.error("Caught UserNotFoundException", ex);
     String errorMessage = ex.getMessage() != null ? ex.getMessage() : "User not found";
     return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(EventNotFoundException.class)
+  public ResponseEntity<ErrorDto> handleEventNotFoundException(EventNotFoundException ex) {
+    log.error("Caught EventNotFoundException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "Event not found";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(TicketTypeNotFoundException.class)
+  public ResponseEntity<ErrorDto> handleTicketTypeNotFoundException(TicketTypeNotFoundException ex) {
+    log.error("Caught TicketTypeNotFoundException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "Ticket type not found";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(EventUpdateException.class)
+  public ResponseEntity<ErrorDto> handleEventUpdateException(EventUpdateException ex) {
+    log.error("Caught EventUpdateException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "Unable to update event";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.BAD_REQUEST);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
