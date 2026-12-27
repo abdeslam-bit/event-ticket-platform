@@ -6,6 +6,10 @@ import com.example.ticket_platform.domain.CreateTicketTypeRequest;
 import com.example.ticket_platform.domain.dtos.CreateEventRequestDto;
 import com.example.ticket_platform.domain.dtos.CreateEventResponseDto;
 import com.example.ticket_platform.domain.dtos.CreateTicketTypeRequestDto;
+import com.example.ticket_platform.domain.dtos.GetEventDetailsResponseDto;
+import com.example.ticket_platform.domain.dtos.GetEventDetailsTicketTypesResponseDto;
+import com.example.ticket_platform.domain.dtos.ListEventResponseDto;
+import com.example.ticket_platform.domain.dtos.ListEventTicketTypeResponseDto;
 import com.example.ticket_platform.domain.entities.Event;
 import com.example.ticket_platform.domain.entities.TicketType;
 import org.mapstruct.Mapper;
@@ -22,4 +26,8 @@ public interface EventMapper {
     CreateEventRequest fromDto(CreateEventRequestDto dto);
     CreateTicketTypeRequest fromDto(CreateTicketTypeRequestDto dto);
     CreateEventResponseDto toDto(Event event);
+    ListEventTicketTypeResponseDto toListEventTicketTypeResponseDto(TicketType ticketType);
+    ListEventResponseDto toListEventResponseDto(Event event);
+    GetEventDetailsTicketTypesResponseDto toGetEventDetailsTicketTypesResponseDto(TicketType ticketType);
+    GetEventDetailsResponseDto toGetEventDetailsResponseDto(Event event);
 }

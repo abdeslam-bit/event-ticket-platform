@@ -1,10 +1,14 @@
 package com.example.ticket_platform.services;
 
-import java.util.UUID;
-
 import com.example.ticket_platform.domain.CreateEventRequest;
 import com.example.ticket_platform.domain.entities.Event;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface EventService {
     Event createEvent(UUID organizerId, CreateEventRequest request);
+    Page<Event> listEventsForOrganizer(UUID organizerId, Pageable pageable);
+    Optional<Event> getEventForOrganizer(UUID organizerId, UUID id);
 }
