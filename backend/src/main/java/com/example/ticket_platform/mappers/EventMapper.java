@@ -10,8 +10,11 @@ import com.example.ticket_platform.domain.dtos.CreateEventResponseDto;
 import com.example.ticket_platform.domain.dtos.CreateTicketTypeRequestDto;
 import com.example.ticket_platform.domain.dtos.GetEventDetailsResponseDto;
 import com.example.ticket_platform.domain.dtos.GetEventDetailsTicketTypesResponseDto;
+import com.example.ticket_platform.domain.dtos.GetPublishedEventDetailsResponseDto;
+import com.example.ticket_platform.domain.dtos.GetPublishedEventDetailsTicketTypesResponseDto;
 import com.example.ticket_platform.domain.dtos.ListEventResponseDto;
 import com.example.ticket_platform.domain.dtos.ListEventTicketTypeResponseDto;
+import com.example.ticket_platform.domain.dtos.ListPublishedEventResponseDto;
 import com.example.ticket_platform.domain.dtos.UpdateEventRequestDto;
 import com.example.ticket_platform.domain.dtos.UpdateEventResponseDto;
 import com.example.ticket_platform.domain.dtos.UpdateTicketTypeRequestDto;
@@ -40,4 +43,7 @@ public interface EventMapper {
     UpdateEventRequest fromDto(UpdateEventRequestDto dto);
     UpdateTicketTypeResponseDto toUpdateTicketTypeResponseDto(TicketType ticketType);
     UpdateEventResponseDto toUpdateEventResponseDto(Event event);
+    ListPublishedEventResponseDto toListPublishedEventResponseDto(Event event);
+    GetPublishedEventDetailsTicketTypesResponseDto toGetPublishedEventDetailsTicketTypesResponseDto(TicketType ticketType);
+    GetPublishedEventDetailsResponseDto toGetPublishedEventDetailsResponseDto(Event event);
 }
