@@ -1,6 +1,11 @@
  package com.example.ticket_platform.controller;
 
 import com.example.ticket_platform.domain.dtos.ErrorDto;
+import com.example.ticket_platform.exceptions.QrCodeGenerationException;
+import com.example.ticket_platform.exceptions.QrCodeNotFoundException;
+import com.example.ticket_platform.exceptions.TicketNotFoundException;
+import com.example.ticket_platform.exceptions.TicketTypeNotFoundException;
+import com.example.ticket_platform.exceptions.TicketsSoldOutException;
 import com.example.ticket_platform.exceptions.UserNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +24,41 @@ public class GlobalExceptionHandler {
     log.error("Caught UserNotFoundException", ex);
     String errorMessage = ex.getMessage() != null ? ex.getMessage() : "User not found";
     return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(TicketTypeNotFoundException.class)
+  public ResponseEntity<ErrorDto> handleTicketTypeNotFoundException(TicketTypeNotFoundException ex) {
+    log.error("Caught TicketTypeNotFoundException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "Ticket type not found";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(TicketNotFoundException.class)
+  public ResponseEntity<ErrorDto> handleTicketNotFoundException(TicketNotFoundException ex) {
+    log.error("Caught TicketNotFoundException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "Ticket not found";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(TicketsSoldOutException.class)
+  public ResponseEntity<ErrorDto> handleTicketsSoldOutException(TicketsSoldOutException ex) {
+    log.error("Caught TicketsSoldOutException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "Tickets are sold out for this ticket type";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.BAD_REQUEST);
+  }
+
+  @ExceptionHandler(QrCodeNotFoundException.class)
+  public ResponseEntity<ErrorDto> handleQrCodeNotFoundException(QrCodeNotFoundException ex) {
+    log.error("Caught QrCodeNotFoundException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "QR code not found";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.NOT_FOUND);
+  }
+
+  @ExceptionHandler(QrCodeGenerationException.class)
+  public ResponseEntity<ErrorDto> handleQrCodeGenerationException(QrCodeGenerationException ex) {
+    log.error("Caught QrCodeGenerationException", ex);
+    String errorMessage = ex.getMessage() != null ? ex.getMessage() : "Unable to generate QR code";
+    return new ResponseEntity<>(new ErrorDto(errorMessage), HttpStatus.INTERNAL_SERVER_ERROR);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
