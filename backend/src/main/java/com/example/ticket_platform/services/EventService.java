@@ -11,4 +11,7 @@ public interface EventService {
     Event createEvent(UUID organizerId, CreateEventRequest request);
     Page<Event> listEventsForOrganizer(UUID organizerId, Pageable pageable);
     Optional<Event> getEventForOrganizer(UUID organizerId, UUID id);
+    Page<Event> listPublishedEvents(Pageable pageable);
+    Page<Event> searchPublishedEvents(String query, Pageable pageable);
+    Optional<Event> getPublishedEvent(UUID id);
 }

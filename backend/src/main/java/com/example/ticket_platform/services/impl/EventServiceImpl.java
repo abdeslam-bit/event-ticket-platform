@@ -2,6 +2,7 @@ package com.example.ticket_platform.services.impl;
 
 import com.example.ticket_platform.domain.CreateEventRequest;
 import com.example.ticket_platform.domain.entities.Event;
+import com.example.ticket_platform.domain.entities.EventStatusEnum;
 import com.example.ticket_platform.domain.entities.TicketType;
 import com.example.ticket_platform.domain.entities.User;
 import com.example.ticket_platform.exceptions.UserNotFoundException;
@@ -68,6 +69,24 @@ public class EventServiceImpl implements EventService {
     @Transactional(readOnly = true)
     public Optional<Event> getEventForOrganizer(UUID organizerId, UUID id) {
         return eventRepository.findByIdAndOrganizerId(id, organizerId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Event> listPublishedEvents(Pageable pageable) {
+        return eventRepository.findByStatus(EventStatusEnum.PUBLISHED, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<Event> searchPublishedEvents(String query, Pageable pageable) {
+        return eventRepository.searchEvents(EventStatusEnum.PUBLISHED, query, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Event> getPublishedEvent(UUID id) {
+        return eventRepository.findByIdAndStatus(id, EventStatusEnum.PUBLISHED);
     }
 
 }
