@@ -11,6 +11,7 @@ import com.example.ticket_platform.domain.dtos.UpdateEventResponseDto;
 import com.example.ticket_platform.domain.entities.Event;
 import com.example.ticket_platform.mappers.EventMapper;
 import com.example.ticket_platform.services.EventService;
+import com.example.ticket_platform.services.PublishedEventCacheService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,7 @@ public class EventController {
 
   private final EventMapper eventMapper;
   private final EventService eventService;
+  private final PublishedEventCacheService publishedEventCacheService;
 
   @PostMapping
   public ResponseEntity<CreateEventResponseDto> createEvent(
@@ -81,6 +83,7 @@ public class EventController {
     UUID userId = parseUserId(jwt);
     UpdateEventRequest updateEventRequest = eventMapper.fromDto(updateEventRequestDto);
     Event updatedEvent = eventService.updateEventForOrganizer(userId, eventId, updateEventRequest);
+    publishedEventCacheService.evictPublishedEventDetails(eventId);
     UpdateEventResponseDto responseDto = eventMapper.toUpdateEventResponseDto(updatedEvent);
 
     return ResponseEntity.ok(responseDto);
@@ -93,6 +96,7 @@ public class EventController {
 
     UUID userId = parseUserId(jwt);
     eventService.deleteEventForOrganizer(userId, eventId);
+    publishedEventCacheService.evictPublishedEventDetails(eventId);
     return ResponseEntity.noContent().build();
   }
 

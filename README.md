@@ -1,6 +1,6 @@
 # Event Ticket Platform
 
-A full-stack event ticketing platform built with **Spring Boot 3 (Java 21)**, **React 19 + Vite + TypeScript**, **PostgreSQL**, and **Keycloak (OAuth2 / OIDC)**. Supports event creation and management for organizers, public event discovery and ticket purchasing for attendees with generated QR codes, and ticket validation (QR scan or manual ID) for staff.
+A full-stack event ticketing platform built with **Spring Boot 3 (Java 21)**, **React 19 + Vite + TypeScript**, **PostgreSQL**, **Redis**, and **Keycloak (OAuth2 / OIDC)**. Supports event creation and management for organizers, public event discovery and ticket purchasing for attendees with generated QR codes, Redis caching for published event details, and ticket validation (QR scan or manual ID) for staff.
 
 ---
 
@@ -13,6 +13,7 @@ A full-stack event ticketing platform built with **Spring Boot 3 (Java 21)**, **
 - [Domain Model](#domain-model)
 - [API Reference](#api-reference)
 - [Ticket Lifecycle](#ticket-lifecycle)
+- [Caching (Redis)](#caching-redis)
 - [Getting Started](#getting-started)
 - [Keycloak Configuration](#keycloak-configuration)
 - [Error Handling](#error-handling)
@@ -22,9 +23,12 @@ A full-stack event ticketing platform built with **Spring Boot 3 (Java 21)**, **
 
 ## Features
 
-- **Authentication & Auto-Provisioning**
+- **Authentication, RBAC & Auto-Provisioning**
   - OAuth2 / OIDC login via Keycloak with stateless JWT authentication (`Bearer` tokens).
+  - Role extraction from Keycloak's `realm_access.roles` claim via `JwtAuthenticationConverter` (organizer endpoints restricted to `ROLE_ORGANIZER`).
   - Automatic user provisioning on first authenticated request via `UserProvisioningFilter`.
+- **Caching**
+  - Redis Cache-Aside caching for public event details (`GET /api/v1/published-events/{eventId}`) with JSON serialization, 10-minute TTL, and automatic eviction on update/delete.
 - **Organizers**
   - Create, list (paginated), view, update (including syncing/adding/removing ticket types), and delete events.
   - Supports multiple ticket types per event with price, description, and optional `totalAvailable` limit.
@@ -46,12 +50,13 @@ flowchart LR
     Browser -->|"OIDC Login / Token"| Keycloak["Keycloak (localhost:9090)"]
     Frontend -->|"/api/* proxy"| Backend["Backend (Spring Boot :8080)"]
     Backend -->|"JWKS validation"| Keycloak
+    Backend --> Redis["Redis 7 (:6379)"]
     Backend --> DB["PostgreSQL 17 (:5432)"]
 ```
 
 - All frontend API calls use relative `/api/v1/*` paths, proxied by Vite (`frontend/vite.config.ts`) to `http://backend:8080` inside Docker Compose (or `http://localhost:8080` locally).
 - CORS is also configured in `SecurityConfig` for `http://localhost:5173`.
-- Public `GET /api/v1/published-events/**` routes are accessible without authentication; all other endpoints require a valid Keycloak JWT.
+- Public `GET /api/v1/published-events/**` routes are accessible without authentication; `/api/v1/events/**` requires `ROLE_ORGANIZER` (except `POST /api/v1/events/*/ticket-types/*/tickets`, which allows any authenticated user to purchase tickets); all other endpoints require a valid Keycloak JWT.
 
 ---
 
@@ -61,6 +66,7 @@ flowchart LR
 - **Java 21**, **Spring Boot 3.4.3**
 - **Spring Web** & **Spring Validation** (Jakarta Bean Validation)
 - **Spring Data JPA** + **PostgreSQL 17** (+ H2 runtime dependency)
+- **Spring Data Redis** + **Redis 7** for DTO caching (`@Cacheable` / `@CacheEvict`)
 - **Spring Security** & **OAuth2 Resource Server** (JWT)
 - **MapStruct 1.6.3** + **Lombok** (`lombok-mapstruct-binding`)
 - **ZXing 3.5.3** (`core` + `javase`) for PNG QR code generation
@@ -74,7 +80,7 @@ flowchart LR
 - **@yudiel/react-qr-scanner** for live QR code scanning
 
 ### Infrastructure
-- **Docker Compose** (PostgreSQL 17, Keycloak, Spring Boot backend, Vite frontend with bind mounts)
+- **Docker Compose** (PostgreSQL 17, Redis 7, Keycloak, Spring Boot backend, Vite frontend with bind mounts)
 
 ---
 
@@ -90,7 +96,8 @@ ticket-platform/
 │       ├── resources/
 │       │   └── application.properties
 │       └── java/com/example/ticket_platform/
-│           ├── config/             # SecurityConfig, JpaAuditingConfig, QrCodeConfig
+│           ├── config/             # SecurityConfig, JwtAuthenticationConverter,
+│           │                       # JpaAuditingConfig, QrCodeConfig, RedisConfig
 │           ├── controller/         # EventController, PublishedEventController,
 │           │                       # TicketTypeController, TicketController,
 │           │                       # TicketValidationController, GlobalExceptionHandler
@@ -102,7 +109,7 @@ ticket-platform/
 │           ├── filter/             # UserProvisioningFilter (Keycloak JWT -> DB sync)
 │           ├── mappers/            # MapStruct mappers (Event, Ticket, TicketValidation)
 │           ├── repository/         # Spring Data JPA repositories
-│           └── services/           # Service interfaces & impl/ classes
+│           └── services/           # Service interfaces, PublishedEventCacheService & impl/ classes
 └── frontend/
     ├── Dockerfile                  # Node 22 Vite dev server container
     ├── URLS.md                     # Detailed frontend routes & API reference
@@ -180,6 +187,24 @@ erDiagram
    - First validation records `TicketValidation` with **`VALID`**.
    - Subsequent validations record **`INVALID`** (prevents ticket reuse).
    - Unknown IDs return **`404 Not Found`**.
+
+---
+
+## Caching (Redis)
+
+The platform uses the **Cache-Aside** pattern with **Redis 7** to speed up read-heavy public event detail lookups while keeping writes consistent with PostgreSQL:
+
+- **Cached**: `publishedEventDetails::<eventId>` (`GetPublishedEventDetailsResponseDto`, serialized as readable JSON with `JavaTimeModule` and a **10-minute TTL**; `null` results are not cached).
+- **Evicted**: `EventController.updateEvent` and `EventController.deleteEvent` call `PublishedEventCacheService.evictPublishedEventDetails(eventId)` (`@CacheEvict`) so updates and deletions immediately invalidate stale cache entries.
+- **Not cached**: Ticket purchases (`PESSIMISTIC_WRITE` lock) and ticket validations always hit PostgreSQL directly to guarantee consistency.
+
+Inspect cache entries live with:
+
+```bash
+docker compose exec redis redis-cli KEYS "*"
+docker compose exec redis redis-cli GET "publishedEventDetails::<EVENT_ID>"
+docker compose exec redis redis-cli TTL "publishedEventDetails::<EVENT_ID>"
+```
 
 ---
 
