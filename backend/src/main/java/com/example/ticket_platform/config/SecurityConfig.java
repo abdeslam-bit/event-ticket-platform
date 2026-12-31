@@ -21,16 +21,20 @@ public class SecurityConfig {
   @Bean
   public SecurityFilterChain filterChain(
       HttpSecurity http,
-      UserProvisioningFilter userProvisioningFilter) throws Exception {
+      UserProvisioningFilter userProvisioningFilter,
+      JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
     http
         .cors(Customizer.withDefaults())
         .authorizeHttpRequests(authorize -> authorize
             .requestMatchers(HttpMethod.GET, "/api/v1/published-events/**").permitAll()
-            .anyRequest().authenticated())
+                .requestMatchers("/api/v1/events").hasRole("ORGANIZER")
+                .requestMatchers("/api/v1/ticket-validations").hasRole("STAFF")
+                .anyRequest().authenticated())
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+        .oauth2ResourceServer(oauth2 -> oauth2
+            .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
         .addFilterAfter(userProvisioningFilter, BearerTokenAuthenticationFilter.class);
 
     return http.build();
