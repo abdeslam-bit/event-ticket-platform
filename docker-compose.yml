@@ -37,6 +37,13 @@ services:
       - start-dev
       - --db=dev-file
 
+  redis:
+    image: redis:7-alpine
+    container_name: ticket-platform-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
   backend:
     build:
       context: ./backend
@@ -53,11 +60,14 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/ticket_platform
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: changemeinprod!
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:9090/realms/event-ticket-platform
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/event-ticket-platform/protocol/openid-connect/certs
     depends_on:
       - db
       - keycloak
+      - redis
 
   frontend:
     build:
