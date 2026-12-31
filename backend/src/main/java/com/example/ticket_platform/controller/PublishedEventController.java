@@ -5,6 +5,7 @@ import com.example.ticket_platform.domain.dtos.ListPublishedEventResponseDto;
 import com.example.ticket_platform.domain.entities.Event;
 import com.example.ticket_platform.mappers.EventMapper;
 import com.example.ticket_platform.services.EventService;
+import com.example.ticket_platform.services.PublishedEventCacheService;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,7 @@ public class PublishedEventController {
 
   private final EventService eventService;
   private final EventMapper eventMapper;
+  private final PublishedEventCacheService publishedEventCacheService;
 
   @GetMapping
   public ResponseEntity<Page<ListPublishedEventResponseDto>> listPublishedEvents(
@@ -40,9 +42,12 @@ public class PublishedEventController {
   public ResponseEntity<GetPublishedEventDetailsResponseDto> getPublishedEvent(
       @PathVariable UUID eventId) {
 
-    return eventService.getPublishedEvent(eventId)
-        .map(eventMapper::toGetPublishedEventDetailsResponseDto)
-        .map(ResponseEntity::ok)
-        .orElse(ResponseEntity.notFound().build());
+    GetPublishedEventDetailsResponseDto responseDto =
+        publishedEventCacheService.getPublishedEventDetails(eventId);
+
+    if (responseDto == null) {
+      return ResponseEntity.notFound().build();
+    }
+    return ResponseEntity.ok(responseDto);
   }
 }
